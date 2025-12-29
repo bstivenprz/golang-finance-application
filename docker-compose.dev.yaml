@@ -1,0 +1,19 @@
+services:
+  api:
+    container_name: api
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    ports:
+      - 8080:8080
+    environment:
+      - PORT=8080
+    restart: always
+    volumes:
+      - ./apps/api:/app
+    networks:
+      - web_api
+
+networks:
+  web_api:
+    driver: bridge
