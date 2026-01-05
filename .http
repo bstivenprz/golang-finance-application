@@ -1,1 +1,13 @@
+@apiKey = {{apiKey}}
+
+### External API
+GET https://api.karenai.click/swechallenge/list?next_page=MLSS
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+### Ping/Pong Health Check Endpoint
 GET http://localhost:8080/ping
+
+### Get Stocks Endpoint
+GET http://localhost:8080/api/stocks?page=MLSS
+Content-Type: application/json

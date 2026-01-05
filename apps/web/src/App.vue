@@ -1,47 +1,32 @@
-<script setup>
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
+<script setup lang="ts">
+import AppBar from '@/components/app-bar.vue';
+import { InfoIcon } from 'lucide-vue-next';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import Stocks from './components/stocks.vue';
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
+  <div
+    class="@container/main min-h-screen flex flex-1 flex-col bg-background antialiased font-sans selection:bg-primary selection:text-primary-foreground">
+    <AppBar>Finnace Application</AppBar>
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+    <div class="container mx-auto px-4 flex flex-col gap-6 my-6">
+      <Alert>
+        <InfoIcon />
+        <AlertTitle>Hello there!</AlertTitle>
+        <AlertDescription>
+          This is a finance application built with Vue and Go using stock data from external API.
+        </AlertDescription>
+      </Alert>
+
+      <div>
+        <h2 class="text-2xl font-semibold">Stocks</h2>
+        <p class="text-sm text-muted-foreground">
+          This is a list of stocks that are available in the database.
+        </p>
+      </div>
+
+      <Stocks />
     </div>
-  </header>
-
-  <main>
-    <TheWelcome />
-  </main>
+  </div>
 </template>
-
-<style scoped>
-header {
-  line-height: 1.5;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-}
-</style>

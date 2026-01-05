@@ -1,9 +1,10 @@
 package services
 
 import (
+	"apps/api/config"
 	"errors"
+	"log"
 	"net/http"
-	"os"
 
 	"github.com/go-resty/resty/v2"
 )
@@ -20,20 +21,23 @@ type StocksResponse struct {
 		RatingTo   string `json:"rating_to"`
 		Time       string `json:"time"`
 	} `json:"items"`
+	NextPage string `json:"next_page"`
 }
 
-func GetStocks() (StocksResponse, error) {
+func GetStocks(page string) (StocksResponse, error) {
 	client := resty.New()
-
-	res, err := client.R().SetAuthToken(os.Getenv("API_KEY")).SetResult(&StocksResponse{}).Get("https://api.karenai.click/swechallenge/list")
+	cfg := config.Get()
+	res, err := client.R().SetAuthToken(cfg.APIKey).SetHeader("Content-Type", "application/json").SetQueryParam("next_page", page).SetResult(&StocksResponse{}).Get("https://api.karenai.click/swechallenge/list")
 
 	if err != nil {
+		log.Fatalf("failed to get stocks: %v", err)
 		return StocksResponse{}, err
 	}
 
 	if res.StatusCode() != http.StatusOK {
+		log.Fatalf("failed to get stocks: %v", res.RawResponse.StatusCode)
 		return StocksResponse{}, errors.New("failed to get stocks")
 	}
 
-	return res.Result().(StocksResponse), nil
+	return *res.Result().(*StocksResponse), nil
 }

@@ -1,4 +1,45 @@
+definitions:
+  models.Stock:
+    properties:
+      action:
+        type: string
+      brokerage:
+        type: string
+      company:
+        type: string
+      id:
+        type: integer
+      rating_from:
+        type: string
+      rating_to:
+        type: string
+      target_from:
+        type: string
+      target_to:
+        type: string
+      ticker:
+        type: string
+      time:
+        type: string
+    type: object
 info:
   contact: {}
-paths: {}
+  title: Go Finance REST API
+  version: "1.0"
+paths:
+  /api/stocks:
+    get:
+      consumes:
+      - application/json
+      description: Get stocks
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Stock'
+            type: array
+      summary: Get stocks
 swagger: "2.0"

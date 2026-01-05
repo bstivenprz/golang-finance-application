@@ -3,45 +3,42 @@ package repositories
 import (
 	"apps/api/internal/models"
 	"context"
-	"database/sql"
+
+	"gorm.io/gorm"
 )
 
 type Repository interface {
 	Create(ctx context.Context, stock models.Stock) (*models.Stock, error)
+	CreateBatch(ctx context.Context, stocks []models.Stock) error
 	GetAll(ctx context.Context) ([]models.Stock, error)
 }
 
 type stockRespository struct {
-	db *sql.DB
+	db *gorm.DB
 }
 
-func NewStockRespository(db *sql.DB) Repository {
+func NewStockRespository(db *gorm.DB) Repository {
 	return &stockRespository{db: db}
 }
 
 func (r *stockRespository) Create(ctx context.Context, stock models.Stock) (*models.Stock, error) {
-	query := `
-		INSERT INTO stocks (ticker, target_from, target_to, company, action, brokerage, rating_from, rating_to, time)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-		RETURNING id, ticker, target_from, target_to, company, action, brokerage, rating_from, rating_to, time
-	`
-
-	var createdStock models.Stock
-	err := r.db.QueryRowContext(ctx, query, stock.Ticker, stock.TargetFrom, stock.TargetTo, stock.Company, stock.Action, stock.Brokerage, stock.RatingFrom, stock.RatingTo, stock.Time).Scan(&createdStock.ID, &createdStock.Ticker, &createdStock.TargetFrom, &createdStock.TargetTo, &createdStock.Company, &createdStock.Action, &createdStock.Brokerage, &createdStock.RatingFrom, &createdStock.RatingTo, &createdStock.Time)
+	err := r.db.WithContext(ctx).Create(&stock).Error
 	if err != nil {
 		return nil, err
 	}
-	return &createdStock, nil
+	return &stock, nil
+}
+
+func (r *stockRespository) CreateBatch(ctx context.Context, stocks []models.Stock) error {
+	if len(stocks) == 0 {
+		return nil
+	}
+	return r.db.WithContext(ctx).CreateInBatches(stocks, 100).Error
 }
 
 func (r *stockRespository) GetAll(ctx context.Context) ([]models.Stock, error) {
-	query := `
-		SELECT id, ticker, target_from, target_to, company, action, brokerage, rating_from, rating_to, time
-		FROM stocks
-	`
-
 	var stocks []models.Stock
-	_, err := r.db.QueryContext(ctx, query, &stocks)
+	err := r.db.WithContext(ctx).Find(&stocks).Error
 	if err != nil {
 		return nil, err
 	}
